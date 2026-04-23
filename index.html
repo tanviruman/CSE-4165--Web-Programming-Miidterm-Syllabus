@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CSE 4165 Web Programming — 10-Hour Survival Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #f8f9fa;
+    --surface2: #f0f2f5;
+    --border: #e2e6ea;
+    --text: #1a1d23;
+    --text-muted: #6c757d;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --orange: #ea580c;
+    --orange-light: #fff7ed;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --purple: #7c3aed;
+    --purple-light: #f5f3ff;
+    --code-bg: #1e1e2e;
+    --code-text: #cdd6f4;
+    --code-keyword: #89b4fa;
+    --code-string: #a6e3a1;
+    --code-attr: #fab387;
+    --code-comment: #6c7086;
+    --code-tag: #f38ba8;
+    --code-value: #f9e2af;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    position: fixed; left: 0; top: 0;
+    width: 240px; height: 100vh;
+    background: var(--text);
+    overflow-y: auto; z-index: 100;
+    padding: 20px 0;
+  }
+  .sidebar-brand {
+    padding: 0 20px 20px;
+    border-bottom: 1px solid #2d3748;
+    margin-bottom: 12px;
+  }
+  .sidebar-brand span {
+    display: block;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; color: #64748b;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .sidebar-brand strong {
+    font-size: 13px; color: #e2e8f0; font-weight: 600;
+  }
+  .sidebar-section {
+    padding: 6px 20px 2px;
+    font-size: 9px; font-weight: 700;
+    letter-spacing: 2px; color: #475569;
+    text-transform: uppercase; margin-top: 8px;
+  }
+  .sidebar a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 20px; color: #94a3b8;
+    text-decoration: none; font-size: 12.5px; font-weight: 400;
+    transition: all 0.15s; border-left: 2px solid transparent;
+  }
+  .sidebar a:hover, .sidebar a.active {
+    color: #fff; background: rgba(37,99,235,0.15);
+    border-left-color: var(--accent);
+  }
+  .sidebar a .badge {
+    margin-left: auto; font-size: 9px; font-weight: 700;
+    padding: 2px 6px; border-radius: 20px;
+    background: #dc2626; color: white;
+  }
+
+  /* ── MAIN ── */
+  .main { margin-left: 240px; }
+  
+  /* ── HERO ── */
+  .hero {
+    background: var(--text);
+    padding: 56px 60px 48px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(37,99,235,0.3) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(37,99,235,0.2); color: #93c5fd;
+    padding: 4px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-size: 36px; font-weight: 800; color: #fff;
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .hero h1 span { color: #60a5fa; }
+  .hero p { color: #94a3b8; font-size: 15px; max-width: 600px; margin-bottom: 28px; }
+  .hero-stats {
+    display: flex; gap: 32px; flex-wrap: wrap;
+  }
+  .stat { text-align: left; }
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 28px; font-weight: 700; color: #60a5fa;
+  }
+  .stat-label { font-size: 11px; color: #64748b; font-weight: 600; letter-spacing: 0.5px; }
+
+  /* ── TIMETABLE ── */
+  .content { padding: 40px 60px; max-width: 1100px; }
+  
+  .section-title {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .section-subtitle { color: var(--text-muted); font-size: 13.5px; margin-bottom: 24px; }
+
+  .section-divider {
+    height: 1px; background: var(--border);
+    margin: 48px 0 40px;
+  }
+
+  /* ── TIMETABLE ── */
+  .timetable {
+    display: grid; gap: 10px; margin-bottom: 12px;
+  }
+  .time-slot {
+    display: grid; grid-template-columns: 80px 1fr 140px;
+    align-items: center; gap: 16px;
+    padding: 14px 18px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+    transition: box-shadow 0.2s;
+  }
+  .time-slot:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .time-slot.high { border-left: 3px solid var(--red); }
+  .time-slot.med { border-left: 3px solid var(--orange); }
+  .time-slot.low { border-left: 3px solid var(--green); }
+  .slot-hour {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 700; color: var(--text-muted);
+  }
+  .slot-content h4 { font-size: 13.5px; font-weight: 700; margin-bottom: 2px; }
+  .slot-content p { font-size: 11.5px; color: var(--text-muted); }
+  .slot-priority {
+    font-size: 10px; font-weight: 700; padding: 3px 10px;
+    border-radius: 20px; text-align: center; letter-spacing: 0.5px;
+  }
+  .priority-critical { background: var(--red-light); color: var(--red); }
+  .priority-high { background: var(--orange-light); color: var(--orange); }
+  .priority-medium { background: var(--accent-light); color: var(--accent); }
+  .priority-review { background: var(--green-light); color: var(--green); }
+
+  /* 80/20 grid */
+  .pareto-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;
+  }
+  .pareto-card {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px; background: var(--bg);
+  }
+  .pareto-card h4 {
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px;
+  }
+  .pareto-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .pareto-item:last-child { border-bottom: none; }
+  .pareto-bar-wrap { width: 80px; height: 6px; background: var(--border); border-radius: 3px; }
+  .pareto-bar { height: 100%; border-radius: 3px; background: var(--accent); }
+
+  /* ── CODE BLOCKS ── */
+  pre {
+    background: var(--code-bg);
+    border-radius: 10px; overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px; line-height: 1.65;
+    margin: 12px 0;
+  }
+  pre .line-header {
+    background: #181825; padding: 8px 16px;
+    font-size: 10px; color: #6c7086; letter-spacing: 1px;
+    font-weight: 700; display: flex; justify-content: space-between;
+    border-radius: 10px 10px 0 0; border-bottom: 1px solid #313244;
+  }
+  pre code { display: block; padding: 16px; color: var(--code-text); }
+  .kw { color: var(--code-keyword); }
+  .tag { color: var(--code-tag); }
+  .attr { color: var(--code-attr); }
+  .val { color: var(--code-value); }
+  .str { color: var(--code-string); }
+  .cmt { color: var(--code-comment); font-style: italic; }
+  .prop { color: #cba6f7; }
+  .num { color: #f9e2af; }
+
+  /* ── CRASH NOTES CARDS ── */
+  .notes-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;
+  }
+  .note-card {
+    border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; background: var(--bg);
+  }
+  .note-card-header {
+    padding: 14px 18px; display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .note-card-header h3 { font-size: 14px; font-weight: 700; }
+  .note-icon {
+    width: 28px; height: 28px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .note-card-body { padding: 16px 18px; }
+  .note-card-body p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 10px; }
+  
+  /* Property tables */
+  .prop-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0; }
+  .prop-table th {
+    background: var(--surface2); padding: 7px 10px;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.5px;
+    text-align: left; color: var(--text-muted);
+  }
+  .prop-table td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .prop-table tr:last-child td { border-bottom: none; }
+  .prop-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent); font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ── CALLOUT BOXES ── */
+  .callout {
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; gap: 12px; margin: 12px 0;
+    font-size: 13px;
+  }
+  .callout-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .callout-body strong { display: block; margin-bottom: 2px; font-size: 13px; }
+  .callout-body p { color: inherit; font-size: 12.5px; opacity: 0.85; }
+  .callout.tip { background: var(--green-light); color: var(--green); border: 1px solid #bbf7d0; }
+  .callout.warn { background: var(--orange-light); color: var(--orange); border: 1px solid #fed7aa; }
+  .callout.info { background: var(--accent-light); color: var(--accent); border: 1px solid #bfdbfe; }
+  .callout.danger { background: var(--red-light); color: var(--red); border: 1px solid #fecaca; }
+
+  /* ── EXAM PROBLEMS ── */
+  .exam-problem {
+    border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 28px; overflow: hidden;
+  }
+  .exam-header {
+    background: var(--surface); padding: 16px 20px;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .exam-header-left h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+  .exam-header-left p { font-size: 12px; color: var(--text-muted); }
+  .exam-marks {
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 700; padding: 4px 12px;
+    border-radius: 20px; white-space: nowrap; flex-shrink: 0;
+  }
+  .exam-body { padding: 20px; }
+  .step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); color: white;
+    font-size: 11px; font-weight: 700; display: flex;
+    align-items: center; justify-content: center; flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-content h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .step-content p { font-size: 12.5px; color: var(--text-muted); }
+  
+  /* tags */
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .tag-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 20px; border: 1px solid currentColor;
+  }
+  .tag-pill.blue { color: var(--accent); background: var(--accent-light); }
+  .tag-pill.green { color: var(--green); background: var(--green-light); }
+  .tag-pill.orange { color: var(--orange); background: var(--orange-light); }
+  .tag-pill.red { color: var(--red); background: var(--red-light); }
+  .tag-pill.purple { color: var(--purple); background: var(--purple-light); }
+
+  /* pattern table */
+  .pattern-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px;
+  }
+  .pattern-card {
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px; text-align: center; background: var(--bg);
+  }
+  .pattern-card .p-icon { font-size: 28px; margin-bottom: 8px; }
+  .pattern-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .pattern-card p { font-size: 11.5px; color: var(--text-muted); }
+  .freq-bar { height: 4px; border-radius: 2px; margin-top: 10px; background: var(--border); }
+  .freq-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+
+  /* ── FULL WIDTH SECTION ── */
+  .full-code-section { 
+    background: var(--surface); border-radius: 12px;
+    padding: 24px; margin-bottom: 24px;
+    border: 1px solid var(--border);
+  }
+  .full-code-section h3 {
+    font-size: 15px; font-weight: 700; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .full-code-section p { font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px; }
+
+  /* Quick ref table */
+  .qref-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .qref-table th {
+    background: var(--text); color: #e2e8f0;
+    padding: 10px 14px; text-align: left; font-size: 11px;
+    font-weight: 700; letter-spacing: 0.5px;
+  }
+  .qref-table td {
+    padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  .qref-table tr:nth-child(even) td { background: var(--surface); }
+  .qref-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--accent); font-weight: 600;
+  }
+
+  /* anchor helper */
+  .anchor-target { scroll-margin-top: 20px; }
+
+  /* progress bar visual */
+  .progress-visual { margin: 12px 0; }
+  .progress-row {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px; font-size: 12px;
+  }
+  .progress-label { width: 140px; flex-shrink: 0; color: var(--text-muted); }
+  .progress-track { flex: 1; height: 6px; background: var(--border); border-radius: 3px; }
+  .progress-fill { height: 100%; border-radius: 3px; }
+  .progress-pct { width: 36px; text-align: right; font-weight: 700; font-size: 11px; }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+    .content { padding: 24px 20px; }
+    .hero { padding: 32px 20px; }
+    .notes-grid, .pareto-grid, .pattern-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span>CSE 4165</span>
+    <strong>Web Programming</strong>
+  </div>
+  <div class="sidebar-section">Study Plan</div>
+  <a href="#timetable">⏱ 10-Hour Timetable</a>
+  <a href="#pareto">📊 80/20 Analysis</a>
+  <div class="sidebar-section">Crash Notes</div>
+  <a href="#html-tables">🗂 HTML Tables</a>
+  <a href="#html-forms">📝 HTML Forms</a>
+  <a href="#html-links">🔗 Links & iFrames</a>
+  <a href="#css-box">📦 Box Model</a>
+  <a href="#css-flex">↔ Flexbox</a>
+  <a href="#css-grid">⊞ CSS Grid</a>
+  <a href="#css-position">📍 Positioning</a>
+  <div class="sidebar-section">Exam Solutions</div>
+  <a href="#patterns">🔁 Recurring Patterns</a>
+  <a href="#sol-navbar">Navbar Pattern <span class="badge">HOT</span></a>
+  <a href="#sol-splitscreen">Split Screen</a>
+  <a href="#sol-cards">Card Grid</a>
+  <a href="#sol-form">Form Page</a>
+  <a href="#sol-dashboard">Dashboard</a>
+  <a href="#boilerplate">🚀 Boilerplate</a>
+</nav>
+
+<!-- HERO -->
+<div class="main">
+<div class="hero">
+  <div class="hero-tag">🎯 Emergency Study Guide</div>
+  <h1>CSE 4165 <span>Web Programming</span><br>10-Hour Survival Plan</h1>
+  <p>Zero to exam-ready. Covers everything from your HTML lecture, CSS notes, and all 4 past midterm papers — with step-by-step solutions.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">10</div><div class="stat-label">Hours Planned</div></div>
+    <div class="stat"><div class="stat-num">4</div><div class="stat-label">Past Papers Analyzed</div></div>
+    <div class="stat"><div class="stat-num">8</div><div class="stat-label">Complete Solutions</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Curriculum Covered</div></div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 1 — TIMETABLE
+════════════════════════════════════════════════════════ -->
+<div id="timetable" class="anchor-target">
+  <div class="section-title">
+    <div class="icon" style="background:#eff6ff;">⏱</div>
+    10-Hour Emergency Study Timetable
+  </div>
+  <p class="section-subtitle">Optimized for maximum exam marks per hour. Red = most likely to appear in exam.</p>
+
+  <div class="timetable">
+    <div class="time-slot high">
+      <div class="slot-hour">Hour 1</div>
+      <div class="slot-content">
+        <h4>HTML Tables — Full Syntax</h4>
+        <p>Learn all table tags, colspan/rowspan merging, thead/tbody/tfoot structure</p>
+      </div>
+      <div class="slot-priority priority-critical">🔥 CRITICAL</div>
+    </div>
+    <div class="time-slot high">
+      <div class="slot-hour">Hour 2</div>
+      <div class="slot-content">
+        <h4>HTML Forms — All Input Types</h4>
+        <p>form, input, label, select, textarea, fieldset, button — every attribute</p>
+      </div>
+      <div class="slot-priority priority-critical">🔥 CRITICAL</div>
+    </div>
+    <div class="time-slot high">
+      <div class="slot-hour">Hour 3</div>
+      <div class="slot-content">
+        <h4>CSS Flexbox — Navbar & Split Screen</h4>
+        <p>display:flex, justify-content, align-items, flex:1 — solve 80% of layouts</p>
+      </div>
+      <div class="slot-priority priority-critical">🔥 CRITICAL</div>
+    </div>
+    <div class="time-slot high">
+      <div class="slot-hour">Hour 4</div>
+      <div class="slot-content">
+        <h4>CSS Grid — Dashboard & Card Layouts</h4>
+        <p>grid-template-columns, repeat, fr unit, gap, grid-column span</p>
+      </div>
+      <div class="slot-priority priority-critical">🔥 CRITICAL</div>
+    </div>
+    <div class="time-slot med">
+      <div class="slot-hour">Hour 5</div>
+      <div class="slot-content">
+        <h4>Box Model + Visual Styling</h4>
+        <p>margin, padding, border, border-radius, box-shadow, background-color</p>
+      </div>
+      <div class="slot-priority priority-high">⚡ HIGH</div>
+    </div>
+    <div class="time-slot med">
+      <div class="slot-hour">Hour 6</div>
+      <div class="slot-content">
+        <h4>Solve Past Paper: 243 & 251 (2 questions)</h4>
+        <p>UIU Housing Society navbar + kitchen site — code both from scratch</p>
+      </div>
+      <div class="slot-priority priority-high">⚡ HIGH</div>
+    </div>
+    <div class="time-slot med">
+      <div class="slot-hour">Hour 7</div>
+      <div class="slot-content">
+        <h4>Solve Past Paper: Spring 2025 (2 questions)</h4>
+        <p>Pricing cards layout + Sign-in page with split screen</p>
+      </div>
+      <div class="slot-priority priority-high">⚡ HIGH</div>
+    </div>
+    <div class="time-slot med">
+      <div class="slot-hour">Hour 8</div>
+      <div class="slot-content">
+        <h4>Solve Past Paper: Summer 2025 (2 questions)</h4>
+        <p>Learning dashboard + Course registration page with table + form</p>
+      </div>
+      <div class="slot-priority priority-high">⚡ HIGH</div>
+    </div>
+    <div class="time-slot low">
+      <div class="slot-hour">Hour 9</div>
+      <div class="slot-content">
+        <h4>CSS Positioning + Links + iFrame</h4>
+        <p>relative/absolute, z-index, anchor tags, target="_blank", iframe src</p>
+      </div>
+      <div class="slot-priority priority-medium">📘 MEDIUM</div>
+    </div>
+    <div class="time-slot low">
+      <div class="slot-hour">Hour 10</div>
+      <div class="slot-content">
+        <h4>Final Review + Memorize Boilerplate</h4>
+        <p>Memorize the starter template, practice typing the skeleton from memory</p>
+      </div>
+      <div class="slot-priority priority-review">✅ REVIEW</div>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Study Tip</strong>
+      <p>Don't just read — TYPE the code. Every hour, open a text editor and write the code example from scratch. Muscle memory is how you survive a 90-minute exam.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 2 — 80/20 ANALYSIS
+════════════════════════════════════════════════════════ -->
+<div id="pareto" class="anchor-target">
+  <div class="section-title">
+    <div class="icon" style="background:#fff7ed;">📊</div>
+    80/20 Rule — What to Study First
+  </div>
+  <p class="section-subtitle">Based on analysis of 4 past midterm papers, these topics appear in every single exam.</p>
+
+  <div class="pareto-grid">
+    <div class="pareto-card">
+      <h4>📌 Exam Mark Distribution (Estimated)</h4>
+      <div class="progress-visual">
+        <div class="progress-row">
+          <span class="progress-label">Flexbox Layouts</span>
+          <div class="progress-track"><div class="progress-fill" style="width:95%;background:#dc2626;"></div></div>
+          <span class="progress-pct" style="color:#dc2626;">95%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">CSS Grid</span>
+          <div class="progress-track"><div class="progress-fill" style="width:90%;background:#ea580c;"></div></div>
+          <span class="progress-pct" style="color:#ea580c;">90%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">HTML Forms</span>
+          <div class="progress-track"><div class="progress-fill" style="width:85%;background:#d97706;"></div></div>
+          <span class="progress-pct" style="color:#d97706;">85%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Box Model / Styling</span>
+          <div class="progress-track"><div class="progress-fill" style="width:80%;background:#2563eb;"></div></div>
+          <span class="progress-pct" style="color:#2563eb;">80%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">HTML Tables</span>
+          <div class="progress-track"><div class="progress-fill" style="width:60%;background:#7c3aed;"></div></div>
+          <span class="progress-pct" style="color:#7c3aed;">60%</span>
+        </div>
+        <div class="progress-row">
+          <span class="progress-label">Positioning</span>
+          <div class="progress-track"><div class="progress-fill" style="width:40%;background:#16a34a;"></div></div>
+          <span class="progress-pct" style="color:#16a34a;">40%</span>
+        </div>
+      </div>
+    </div>
+    <div class="pareto-card">
+      <h4>🔁 Recurring Exam Patterns (All 4 Papers)</h4>
+      <div class="pareto-item"><span>Navbar with logo + links</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:100%"></div></div></div>
+      <div class="pareto-item"><span>Two-column split layout</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:90%"></div></div></div>
+      <div class="pareto-item"><span>Card grid (3 or 4 cards)</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:90%"></div></div></div>
+      <div class="pareto-item"><span>Registration / Login form</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:85%"></div></div></div>
+      <div class="pareto-item"><span>Hero section (text + image)</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:75%"></div></div></div>
+      <div class="pareto-item"><span>Sidebar + main content</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:70%"></div></div></div>
+      <div class="pareto-item"><span>HTML table with data</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:60%"></div></div></div>
+      <div class="pareto-item"><span>Progress bars (CSS)</span><div class="pareto-bar-wrap"><div class="pareto-bar" style="width:50%"></div></div></div>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Critical Insight</strong>
+      <p>Every past paper has exactly 2 questions worth 15 marks each. Q1 = Navbar + Hero + Cards layout. Q2 = Split-screen with a form OR a sidebar+dashboard. Master these two patterns and you can score 28+/30.</p>
+    </div>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CRASH NOTES
+════════════════════════════════════════════════════════ -->
+<div class="section-title" style="margin-bottom:6px;">
+  <div class="icon" style="background:#f5f3ff;">📚</div>
+  Hyper-Condensed Crash Notes
+</div>
+<p class="section-subtitle">Everything you need, zero fluff. Memorize the syntax examples.</p>
+
+<!-- ─── HTML TABLES ─── -->
+<div id="html-tables" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>🗂 HTML Tables — Complete Reference</h3>
+    <p>Tables use a strict nesting: table > thead/tbody/tfoot > tr > th/td. The most tested feature is colspan and rowspan.</p>
+    
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#eff6ff;">🏷️</div>
+          <h3>All Table Tags</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>Tag</th><th>Purpose</th></tr>
+            <tr><td>&lt;table&gt;</td><td>Outer wrapper for everything</td></tr>
+            <tr><td>&lt;caption&gt;</td><td>Title above/below table</td></tr>
+            <tr><td>&lt;thead&gt;</td><td>Header section (top rows)</td></tr>
+            <tr><td>&lt;tbody&gt;</td><td>Main data rows</td></tr>
+            <tr><td>&lt;tfoot&gt;</td><td>Footer rows (totals, summaries)</td></tr>
+            <tr><td>&lt;tr&gt;</td><td>A single row</td></tr>
+            <tr><td>&lt;th&gt;</td><td>Header cell — bold + centered</td></tr>
+            <tr><td>&lt;td&gt;</td><td>Data cell — regular text</td></tr>
+            <tr><td>&lt;colgroup&gt; / &lt;col&gt;</td><td>Style entire columns</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#fff7ed;">⚡</div>
+          <h3>Key Attributes (Memorize These)</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>Attribute</th><th>What it does</th></tr>
+            <tr><td>colspan="2"</td><td>Merge 2 columns horizontally</td></tr>
+            <tr><td>rowspan="2"</td><td>Merge 2 rows vertically</td></tr>
+            <tr><td>scope="col"</td><td>Header applies to whole column</td></tr>
+            <tr><td>scope="row"</td><td>Header applies to whole row</td></tr>
+            <tr><td>border="1"</td><td>Show table border (legacy but works)</td></tr>
+          </table>
+          <div class="callout tip" style="margin-top:10px;">
+            <div class="callout-icon">✅</div>
+            <div class="callout-body"><p>Always use <code style="background:#d1fae5;padding:1px 4px;border-radius:3px;">border-collapse: collapse;</code> in CSS to remove double borders.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <pre>
+<div class="line-header"><span>TABLE WITH COLSPAN + ROWSPAN — Copy this pattern!</span><span>HTML</span></div>
+<code><span class="tag">&lt;table</span> <span class="attr">style</span>=<span class="str">"width:100%; border-collapse:collapse;"</span> <span class="attr">border</span>=<span class="str">"1"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;caption&gt;</span>Student Results<span class="tag">&lt;/caption&gt;</span>
+
+  <span class="tag">&lt;thead&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope</span>=<span class="str">"col"</span><span class="tag">&gt;</span>Name<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope</span>=<span class="str">"col"</span><span class="tag">&gt;</span>Math<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope</span>=<span class="str">"col"</span><span class="tag">&gt;</span>Science<span class="tag">&lt;/th&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/thead&gt;</span>
+
+  <span class="tag">&lt;tbody&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;th</span> <span class="attr">scope</span>=<span class="str">"row"</span> <span class="attr">rowspan</span>=<span class="str">"2"</span><span class="tag">&gt;</span>Alice<span class="tag">&lt;/th&gt;</span>  <span class="cmt">&lt;!-- Merges 2 rows DOWN --&gt;</span>
+      <span class="tag">&lt;td&gt;</span>90<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>85<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="cmt">&lt;!-- Alice's td is GONE here because rowspan covers it --&gt;</span>
+      <span class="tag">&lt;td&gt;</span>88<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>92<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;td&gt;</span>Bob<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td</span> <span class="attr">colspan</span>=<span class="str">"2"</span> <span class="attr">style</span>=<span class="str">"text-align:center"</span><span class="tag">&gt;</span>Absent<span class="tag">&lt;/td&gt;</span>  <span class="cmt">&lt;!-- Merges 2 cols --&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tbody&gt;</span>
+
+  <span class="tag">&lt;tfoot&gt;</span>
+    <span class="tag">&lt;tr&gt;</span>
+      <span class="tag">&lt;th&gt;</span>Total<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;td&gt;</span>178<span class="tag">&lt;/td&gt;</span>
+      <span class="tag">&lt;td&gt;</span>177<span class="tag">&lt;/td&gt;</span>
+    <span class="tag">&lt;/tr&gt;</span>
+  <span class="tag">&lt;/tfoot&gt;</span>
+<span class="tag">&lt;/table&gt;</span></code></pre>
+  </div>
+</div>
+
+<!-- ─── HTML FORMS ─── -->
+<div id="html-forms" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>📝 HTML Forms — Every Input Type You Need</h3>
+    <p>Forms appear in almost every exam. The key is knowing label+input pairing and which attributes go where.</p>
+
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#f0fdf4;">📋</div>
+          <h3>All Form Tags</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>Tag</th><th>Purpose</th></tr>
+            <tr><td>&lt;form&gt;</td><td>Container. Use action + method</td></tr>
+            <tr><td>&lt;input&gt;</td><td>Most versatile — changes with type=""</td></tr>
+            <tr><td>&lt;label&gt;</td><td>Clickable text for an input (for="" must match id="")</td></tr>
+            <tr><td>&lt;textarea&gt;</td><td>Multi-line text box</td></tr>
+            <tr><td>&lt;select&gt;</td><td>Dropdown container</td></tr>
+            <tr><td>&lt;option&gt;</td><td>Each item in a dropdown</td></tr>
+            <tr><td>&lt;button&gt;</td><td>type="submit", "reset", or "button"</td></tr>
+            <tr><td>&lt;fieldset&gt;</td><td>Groups inputs with a border box</td></tr>
+            <tr><td>&lt;legend&gt;</td><td>Caption for a fieldset</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#fef2f2;">⚙️</div>
+          <h3>Important Input Types</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>type=""</th><th>Shows as</th></tr>
+            <tr><td>text</td><td>Plain text box</td></tr>
+            <tr><td>email</td><td>Text box, validates email format</td></tr>
+            <tr><td>password</td><td>Hides characters</td></tr>
+            <tr><td>number</td><td>Text box, numbers only + arrows</td></tr>
+            <tr><td>checkbox</td><td>Tick box</td></tr>
+            <tr><td>radio</td><td>Round selection (one only)</td></tr>
+            <tr><td>file</td><td>File picker button</td></tr>
+            <tr><td>date</td><td>Calendar date picker</td></tr>
+            <tr><td>range</td><td>Slider</td></tr>
+            <tr><td>color</td><td>Color picker</td></tr>
+            <tr><td>hidden</td><td>Invisible (stores data)</td></tr>
+            <tr><td>submit</td><td>Submits the form</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <pre>
+<div class="line-header"><span>COMPLETE FORM — Registration Page (Most Common Exam Pattern)</span><span>HTML</span></div>
+<code><span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="str">"/register"</span> <span class="attr">method</span>=<span class="str">"POST"</span><span class="tag">&gt;</span>
+
+  <span class="tag">&lt;fieldset&gt;</span>
+    <span class="tag">&lt;legend&gt;</span>Personal Information<span class="tag">&lt;/legend&gt;</span>
+
+    <span class="cmt">&lt;!-- TEXT INPUT: label for="" must match input id="" --&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"fullname"</span><span class="tag">&gt;</span>Full Name:<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"text"</span> <span class="attr">id</span>=<span class="str">"fullname"</span> <span class="attr">name</span>=<span class="str">"fullname"</span>
+           <span class="attr">placeholder</span>=<span class="str">"Enter full name"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+    <span class="cmt">&lt;!-- EMAIL INPUT --&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"email"</span><span class="tag">&gt;</span>Email:<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">id</span>=<span class="str">"email"</span> <span class="attr">name</span>=<span class="str">"email"</span>
+           <span class="attr">placeholder</span>=<span class="str">"name@students.uiu.ac.bd"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+
+    <span class="cmt">&lt;!-- PASSWORD --&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"pwd"</span><span class="tag">&gt;</span>Password:<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"password"</span> <span class="attr">id</span>=<span class="str">"pwd"</span> <span class="attr">name</span>=<span class="str">"password"</span>
+           <span class="attr">placeholder</span>=<span class="str">"Enter password"</span> <span class="attr">minlength</span>=<span class="str">"8"</span><span class="tag">&gt;</span>
+
+    <span class="cmt">&lt;!-- DROPDOWN --&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"dept"</span><span class="tag">&gt;</span>Department:<span class="tag">&lt;/label&gt;</span>
+    <span class="tag">&lt;select</span> <span class="attr">id</span>=<span class="str">"dept"</span> <span class="attr">name</span>=<span class="str">"dept"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">""</span><span class="tag">&gt;</span>-- Select --<span class="tag">&lt;/option&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"cse"</span><span class="tag">&gt;</span>CSE<span class="tag">&lt;/option&gt;</span>
+      <span class="tag">&lt;option</span> <span class="attr">value</span>=<span class="str">"eee"</span><span class="tag">&gt;</span>EEE<span class="tag">&lt;/option&gt;</span>
+    <span class="tag">&lt;/select&gt;</span>
+
+    <span class="cmt">&lt;!-- CHECKBOX --&gt;</span>
+    <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"checkbox"</span> <span class="attr">id</span>=<span class="str">"agree"</span> <span class="attr">name</span>=<span class="str">"agree"</span> <span class="attr">required</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"agree"</span><span class="tag">&gt;</span>I agree to the Terms of Service<span class="tag">&lt;/label&gt;</span>
+  <span class="tag">&lt;/fieldset&gt;</span>
+
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"reset"</span><span class="tag">&gt;</span>Clear<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"submit"</span><span class="tag">&gt;</span>Register<span class="tag">&lt;/button&gt;</span>
+
+<span class="tag">&lt;/form&gt;</span></code></pre>
+
+    <div class="callout danger">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-body">
+        <strong>Exam Trap: label for="" must EXACTLY match input id=""</strong>
+        <p>If you write <code>&lt;label for="email"&gt;</code> the input must have <code>id="email"</code>. If they don't match, you lose marks. This is the #1 mistake students make.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── LINKS & IFRAMES ─── -->
+<div id="html-links" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>🔗 Links & iFrames — Quick Reference</h3>
+    <p>Less frequently tested but worth knowing for complete pages.</p>
+    <pre>
+<div class="line-header"><span>LINKS & IFRAME PATTERNS</span><span>HTML</span></div>
+<code><span class="cmt">&lt;!-- Normal link --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"about.html"</span><span class="tag">&gt;</span>About Us<span class="tag">&lt;/a&gt;</span>
+
+<span class="cmt">&lt;!-- Opens in NEW TAB (use rel for security) --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"https://google.com"</span> <span class="attr">target</span>=<span class="str">"_blank"</span> <span class="attr">rel</span>=<span class="str">"noopener noreferrer"</span><span class="tag">&gt;</span>Google<span class="tag">&lt;/a&gt;</span>
+
+<span class="cmt">&lt;!-- Download a file --&gt;</span>
+<span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"report.pdf"</span> <span class="attr">download</span>=<span class="str">"report.pdf"</span><span class="tag">&gt;</span>Download PDF<span class="tag">&lt;/a&gt;</span>
+
+<span class="cmt">&lt;!-- Embedded iframe (e.g. YouTube video) --&gt;</span>
+<span class="tag">&lt;iframe</span>
+  <span class="attr">src</span>=<span class="str">"https://www.youtube.com/embed/VIDEO_ID"</span>
+  <span class="attr">width</span>=<span class="str">"560"</span> <span class="attr">height</span>=<span class="str">"315"</span>
+  <span class="attr">title</span>=<span class="str">"Video"</span>
+  <span class="attr">allowfullscreen</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/iframe&gt;</span></code></pre>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ─── CSS BOX MODEL ─── -->
+<div id="css-box" class="anchor-target">
+  <div class="full-code-section">
+    <h3>📦 CSS Box Model — Foundation of Everything</h3>
+    <p>Every element on a page is a box. Understanding margin/padding/border is mandatory.</p>
+    
+    <div class="notes-grid">
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#eff6ff;">📐</div>
+          <h3>Box Model Properties</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>Property</th><th>What it controls</th></tr>
+            <tr><td>margin</td><td>Space OUTSIDE the element (between elements)</td></tr>
+            <tr><td>padding</td><td>Space INSIDE the element (between border and content)</td></tr>
+            <tr><td>border</td><td>Line around the element</td></tr>
+            <tr><td>width / height</td><td>Size of content area</td></tr>
+            <tr><td>box-sizing: border-box</td><td>Padding/border included in width (ALWAYS use this)</td></tr>
+          </table>
+          <div style="margin-top:12px;padding:12px;background:#f8f9fa;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8;">
+            <div style="color:#64748b;">/* CLOCKWISE RULE: Top Right Bottom Left */</div>
+            <div><span style="color:#7c3aed;">padding</span>: 10px; <span style="color:#94a3b8;">/* All 4 sides */</span></div>
+            <div><span style="color:#7c3aed;">padding</span>: 10px 20px; <span style="color:#94a3b8;">/* Top/Bottom | Left/Right */</span></div>
+            <div><span style="color:#7c3aed;">padding</span>: 10px 20px 30px; <span style="color:#94a3b8;">/* Top | L/R | Bottom */</span></div>
+            <div><span style="color:#7c3aed;">padding</span>: 10px 20px 30px 40px; <span style="color:#94a3b8;">/* T R B L */</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="note-card">
+        <div class="note-card-header">
+          <div class="note-icon" style="background:#f5f3ff;">🎨</div>
+          <h3>Visual Styling Cheatsheet</h3>
+        </div>
+        <div class="note-card-body">
+          <table class="prop-table">
+            <tr><th>Property</th><th>Common Values</th></tr>
+            <tr><td>background-color</td><td>#ffffff, rgba(0,0,0,0.5)</td></tr>
+            <tr><td>border-radius</td><td>8px (soft), 50% (circle), 0 (sharp)</td></tr>
+            <tr><td>border</td><td>1px solid #ccc (width style color)</td></tr>
+            <tr><td>box-shadow</td><td>0 4px 15px rgba(0,0,0,0.1)</td></tr>
+            <tr><td>color</td><td>#333 (text color)</td></tr>
+            <tr><td>font-size</td><td>16px, 1.5rem, 24px</td></tr>
+            <tr><td>font-weight</td><td>400 (normal), 700 (bold), 800 (extra bold)</td></tr>
+            <tr><td>text-decoration</td><td>none (removes link underline)</td></tr>
+            <tr><td>cursor</td><td>pointer (hand icon on hover)</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <pre>
+<div class="line-header"><span>CSS RESET + GLOBAL STYLES — Use at top of every exam file</span><span>CSS</span></div>
+<code><span class="cmt">/* ── ALWAYS START WITH THIS ── */</span>
+<span class="kw">*</span> {
+  <span class="prop">margin</span>: <span class="num">0</span>;
+  <span class="prop">padding</span>: <span class="num">0</span>;
+  <span class="prop">box-sizing</span>: border-box; <span class="cmt">/* Critical: padding won't break widths */</span>
+}
+
+<span class="kw">body</span> {
+  <span class="prop">font-family</span>: Arial, sans-serif;
+  <span class="prop">color</span>: <span class="str">#333</span>;
+  <span class="prop">background-color</span>: <span class="str">#fff</span>;
+}
+
+<span class="cmt">/* ── CARD STYLE (used everywhere) ── */</span>
+<span class="kw">.card</span> {
+  <span class="prop">background</span>: <span class="str">#fff</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+  <span class="prop">padding</span>: <span class="num">24px</span>;
+  <span class="prop">box-shadow</span>: <span class="num">0 4px 15px</span> rgba(<span class="num">0,0,0,0.08</span>);
+  <span class="prop">border</span>: <span class="num">1px solid</span> <span class="str">#e2e6ea</span>;
+}
+
+<span class="cmt">/* ── BUTTON STYLE ── */</span>
+<span class="kw">.btn</span> {
+  <span class="prop">display</span>: inline-block;
+  <span class="prop">padding</span>: <span class="num">10px 24px</span>;
+  <span class="prop">background-color</span>: <span class="str">#2563eb</span>;
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+  <span class="prop">border</span>: none;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+  <span class="prop">cursor</span>: pointer;
+  <span class="prop">text-decoration</span>: none;
+  <span class="prop">font-weight</span>: <span class="num">600</span>;
+}</code></pre>
+  </div>
+</div>
+
+<!-- ─── FLEXBOX ─── -->
+<div id="css-flex" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>↔ Flexbox — Solve 80% of Exam Layouts</h3>
+    <p>Flexbox is a one-dimensional layout system. Use it for navbars, split screens, and card rows. Apply properties to the PARENT to control the CHILDREN.</p>
+
+    <table class="qref-table" style="margin-bottom:16px;">
+      <tr>
+        <th>Property (on Parent)</th>
+        <th>Values</th>
+        <th>Use Case</th>
+      </tr>
+      <tr><td>display: flex</td><td>—</td><td>Activates flexbox — ALWAYS first line</td></tr>
+      <tr><td>flex-direction</td><td>row (default), column</td><td>row = side by side, column = stacked</td></tr>
+      <tr><td>justify-content</td><td>space-between, center, flex-start, flex-end</td><td>Horizontal spacing. space-between = logo left, links right (navbar!)</td></tr>
+      <tr><td>align-items</td><td>center, stretch, flex-start</td><td>Vertical alignment. center = perfectly centered vertically</td></tr>
+      <tr><td>gap</td><td>20px, 1rem</td><td>Space between children (replaces margin hacks)</td></tr>
+      <tr><td>flex-wrap</td><td>wrap, nowrap</td><td>wrap = items move to next line if too wide</td></tr>
+    </table>
+    <table class="qref-table" style="margin-bottom:16px;">
+      <tr>
+        <th>Property (on Child)</th>
+        <th>Values</th>
+        <th>Use Case</th>
+      </tr>
+      <tr><td>flex: 1</td><td>1, 2, 3…</td><td>Takes up remaining space. Both children = 1 → equal halves (split screen!)</td></tr>
+      <tr><td>flex: 0 0 200px</td><td>grow shrink basis</td><td>Fixed-width sidebar (200px) that won't shrink</td></tr>
+    </table>
+
+    <pre>
+<div class="line-header"><span>FLEXBOX — 3 Most Common Exam Patterns</span><span>HTML + CSS</span></div>
+<code><span class="cmt">/* ─── PATTERN 1: NAVBAR (Logo left, Links right) ─── */</span>
+<span class="kw">.navbar</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">justify-content</span>: space-between;  <span class="cmt">/* Logo left, Links right */</span>
+  <span class="prop">align-items</span>: center;             <span class="cmt">/* Vertically centered */</span>
+  <span class="prop">padding</span>: <span class="num">16px 40px</span>;
+  <span class="prop">background-color</span>: <span class="str">#1a1d23</span>;
+}
+<span class="kw">.nav-links</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">gap</span>: <span class="num">24px</span>;    <span class="cmt">/* Space between links */</span>
+  <span class="prop">list-style</span>: none;
+}
+
+<span class="cmt">/* ─── PATTERN 2: SPLIT SCREEN (50/50) ─── */</span>
+<span class="kw">.split-container</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">min-height</span>: <span class="num">100vh</span>;
+}
+<span class="kw">.left-panel</span>  { <span class="prop">flex</span>: <span class="num">1</span>; <span class="prop">background</span>: <span class="str">#0976a7</span>; <span class="prop">padding</span>: <span class="num">60px</span>; }
+<span class="kw">.right-panel</span> { <span class="prop">flex</span>: <span class="num">1</span>; <span class="prop">padding</span>: <span class="num">60px</span>; }
+
+<span class="cmt">/* ─── PATTERN 3: CENTER CONTENT IN A CONTAINER ─── */</span>
+<span class="kw">.center-box</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">justify-content</span>: center;  <span class="cmt">/* Center horizontally */</span>
+  <span class="prop">align-items</span>: center;      <span class="cmt">/* Center vertically */</span>
+  <span class="prop">min-height</span>: <span class="num">100vh</span>;
+}
+
+<span class="cmt">/* HTML STRUCTURE for Split Screen */</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"split-container"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"left-panel"</span><span class="tag">&gt;</span> Left content <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"right-panel"</span><span class="tag">&gt;</span> Right content <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+  </div>
+</div>
+
+<!-- ─── CSS GRID ─── -->
+<div id="css-grid" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>⊞ CSS Grid — Dashboards & Card Grids</h3>
+    <p>Grid is a two-dimensional system. Use it for dashboards, card galleries, and any layout that needs both rows AND columns.</p>
+
+    <table class="qref-table" style="margin-bottom:16px;">
+      <tr><th>Property</th><th>Values</th><th>What it does</th></tr>
+      <tr><td>display: grid</td><td>—</td><td>Activates grid — always first</td></tr>
+      <tr><td>grid-template-columns</td><td>repeat(3, 1fr), 200px 1fr, 1fr 2fr</td><td>Defines column widths. repeat(3,1fr) = 3 equal columns</td></tr>
+      <tr><td>grid-template-rows</td><td>auto, 100px</td><td>Defines row heights (usually auto)</td></tr>
+      <tr><td>gap</td><td>20px, 16px 24px</td><td>Space between grid cells</td></tr>
+      <tr><td>grid-column</td><td>span 2, 1 / -1</td><td>On child: span 2 = takes 2 columns. 1/-1 = full width</td></tr>
+      <tr><td>grid-row</td><td>span 2</td><td>On child: takes 2 rows tall</td></tr>
+    </table>
+
+    <pre>
+<div class="line-header"><span>CSS GRID — Dashboard & Card Grid Patterns</span><span>HTML + CSS</span></div>
+<code><span class="cmt">/* ─── PATTERN 1: 3-COLUMN CARD GRID ─── */</span>
+<span class="kw">.card-grid</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: repeat(<span class="num">3</span>, <span class="num">1fr</span>);  <span class="cmt">/* 3 equal columns */</span>
+  <span class="prop">gap</span>: <span class="num">20px</span>;
+  <span class="prop">padding</span>: <span class="num">40px</span>;
+}
+
+<span class="cmt">/* ─── PATTERN 2: SIDEBAR + MAIN (Dashboard layout) ─── */</span>
+<span class="kw">.dashboard</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: <span class="num">220px 1fr</span>;  <span class="cmt">/* Sidebar 220px, main gets rest */</span>
+  <span class="prop">min-height</span>: <span class="num">100vh</span>;
+}
+<span class="kw">.sidebar</span>  { <span class="prop">background</span>: <span class="str">#1e3a5f</span>; <span class="prop">padding</span>: <span class="num">24px</span>; }
+<span class="kw">.main</span>     { <span class="prop">padding</span>: <span class="num">24px</span>; <span class="prop">background</span>: <span class="str">#f8f9fa</span>; }
+
+<span class="cmt">/* ─── PATTERN 3: FULL-WIDTH ITEM inside a grid ─── */</span>
+<span class="kw">.full-width-item</span> {
+  <span class="prop">grid-column</span>: <span class="num">1 / -1</span>;  <span class="cmt">/* Spans ALL columns */</span>
+}
+
+<span class="cmt">/* HTML STRUCTURE for 3-column cards */</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"card-grid"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"card"</span><span class="tag">&gt;</span>Card 1<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"card"</span><span class="tag">&gt;</span>Card 2<span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"card"</span><span class="tag">&gt;</span>Card 3<span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span></code></pre>
+  </div>
+</div>
+
+<!-- ─── POSITIONING ─── -->
+<div id="css-position" class="anchor-target" style="margin-top:28px;">
+  <div class="full-code-section">
+    <h3>📍 CSS Positioning — For Special Details</h3>
+    <p>Used for overlapping elements, badges on cards, password "show" buttons, etc.</p>
+    <pre>
+<div class="line-header"><span>POSITIONING — Password Eye Icon (common exam pattern)</span><span>CSS</span></div>
+<code><span class="cmt">/* The RULE: parent = relative, moving child = absolute */</span>
+<span class="kw">.input-group</span> {
+  <span class="prop">position</span>: relative;  <span class="cmt">/* Step 1: Parent is the reference box */</span>
+}
+<span class="kw">.eye-icon</span> {
+  <span class="prop">position</span>: absolute;  <span class="cmt">/* Step 2: Child moves freely inside parent */</span>
+  <span class="prop">right</span>: <span class="num">12px</span>;          <span class="cmt">/* Step 3: Position it */</span>
+  <span class="prop">top</span>: <span class="num">50%</span>;
+  <span class="prop">transform</span>: translateY(<span class="num">-50%</span>); <span class="cmt">/* Perfect vertical center trick */</span>
+  <span class="prop">cursor</span>: pointer;
+}
+
+<span class="cmt">/* POSITION VALUES SUMMARY:
+   static   = default, normal flow (no top/left/right/bottom)
+   relative = normal flow BUT can be nudged, and IS a reference for absolute children
+   absolute = removed from flow, positioned relative to nearest 'relative' parent
+   fixed    = removed from flow, stays in viewport when scrolling (sticky navbars)
+   z-index  = stack order (higher number = on top, only works on positioned elements) */</span></code></pre>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SECTION 3 — EXAM SOLUTIONS
+════════════════════════════════════════════════════════ -->
+<div id="patterns" class="anchor-target">
+  <div class="section-title">
+    <div class="icon" style="background:#fef2f2;">🔁</div>
+    Recurring Exam Question Patterns
+  </div>
+  <p class="section-subtitle">Based on 4 past papers. Every question maps to one of these patterns.</p>
+
+  <div class="pattern-grid">
+    <div class="pattern-card">
+      <div class="p-icon">🧭</div>
+      <h4>Navbar + Hero</h4>
+      <p>Top bar with logo + links, below it a hero section with heading + button. Appears in ALL papers.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:100%"></div></div>
+    </div>
+    <div class="pattern-card">
+      <div class="p-icon">⬛⬜</div>
+      <h4>Split Screen</h4>
+      <p>Two equal panels side-by-side. Left = colored content/quote. Right = form or info. 3 of 4 papers.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:85%"></div></div>
+    </div>
+    <div class="pattern-card">
+      <div class="p-icon">🃏</div>
+      <h4>Feature Cards Grid</h4>
+      <p>3 or 4 cards in a row with icon + title + description. Used for pricing, services, courses.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:90%"></div></div>
+    </div>
+    <div class="pattern-card">
+      <div class="p-icon">📋</div>
+      <h4>Registration Form</h4>
+      <p>Full Name, Email, Password, Student ID, dropdown, checkbox, submit button. 3 of 4 papers.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:85%"></div></div>
+    </div>
+    <div class="pattern-card">
+      <div class="p-icon">🖥️</div>
+      <h4>Sidebar Dashboard</h4>
+      <p>Left sidebar with nav links, right main area with search + cards. Summer 2025 paper.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:60%"></div></div>
+    </div>
+    <div class="pattern-card">
+      <div class="p-icon">📊</div>
+      <h4>Progress Bars (CSS)</h4>
+      <p>A div inside a div. Outer = track (grey), inner = fill (colored, %). Fall 2025 paper.</p>
+      <div class="freq-bar"><div class="freq-fill" style="width:50%"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SOLUTION 1: NAVBAR ═══ -->
+<div id="sol-navbar" class="anchor-target exam-problem">
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <h3>Solution 1 — Universal Navbar Pattern</h3>
+      <p>From: Paper 243 (UIU Housing), Paper 251 (United Kitchen), Spring 2025, Fall 2025 — ALL papers use this</p>
+    </div>
+    <span class="exam-marks">~5–8 Marks</span>
+  </div>
+  <div class="exam-body">
+    <div class="tag-list">
+      <span class="tag-pill blue">Flexbox</span>
+      <span class="tag-pill green">space-between</span>
+      <span class="tag-pill orange">align-items: center</span>
+    </div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Why this works</h4>
+        <p><code>justify-content: space-between</code> pushes the logo to the far left and the nav links to the far right automatically — no manual positioning needed. <code>align-items: center</code> vertically centers everything regardless of heights.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>How to adapt it</h4>
+        <p>Change background color, font colors, button text/color. Everything else stays the same. If the professor adds a "Book a Table" button like in the kitchen exam, just add a button inside the nav-links div.</p>
+      </div>
+    </div>
+
+    <pre>
+<div class="line-header"><span>UNIVERSAL NAVBAR — Adapt the colors, not the structure</span><span>HTML + CSS</span></div>
+<code><span class="cmt">&lt;!-- HTML --&gt;</span>
+<span class="tag">&lt;nav</span> <span class="attr">class</span>=<span class="str">"navbar"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"nav-logo"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;img</span> <span class="attr">src</span>=<span class="str">"logo.png"</span> <span class="attr">alt</span>=<span class="str">"Logo"</span> <span class="attr">width</span>=<span class="str">"40"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;span&gt;</span>UIU Housing Society<span class="tag">&lt;/span&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="tag">&lt;ul</span> <span class="attr">class</span>=<span class="str">"nav-links"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>HOME<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>ABOUT<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>CONTACT<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+    <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span> <span class="attr">class</span>=<span class="str">"btn-nav"</span><span class="tag">&gt;</span>Visit UCAM<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+  <span class="tag">&lt;/ul&gt;</span>
+<span class="tag">&lt;/nav&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="kw">.navbar</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">justify-content</span>: space-between; <span class="cmt">/* Logo left, links right */</span>
+  <span class="prop">align-items</span>: center;
+  <span class="prop">padding</span>: <span class="num">16px 40px</span>;
+  <span class="prop">background-color</span>: <span class="str">#fff</span>; <span class="cmt">/* Change per question */</span>
+  <span class="prop">box-shadow</span>: <span class="num">0 2px 8px</span> rgba(<span class="num">0,0,0,0.1</span>);
+}
+<span class="kw">.nav-logo</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">align-items</span>: center;
+  <span class="prop">gap</span>: <span class="num">10px</span>;
+  <span class="prop">font-size</span>: <span class="num">20px</span>;
+  <span class="prop">font-weight</span>: <span class="num">700</span>;
+}
+<span class="kw">.nav-links</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">list-style</span>: none;
+  <span class="prop">gap</span>: <span class="num">28px</span>;
+  <span class="prop">align-items</span>: center;
+}
+<span class="kw">.nav-links a</span> {
+  <span class="prop">text-decoration</span>: none;
+  <span class="prop">color</span>: <span class="str">#333</span>;
+  <span class="prop">font-size</span>: <span class="num">14px</span>;
+  <span class="prop">font-weight</span>: <span class="num">600</span>;
+}
+<span class="kw">.btn-nav</span> {
+  <span class="prop">background</span>: <span class="str">#20c997</span>; <span class="cmt">/* Green button from UIU Housing paper */</span>
+  <span class="prop">color</span>: <span class="str">#fff</span> !important;
+  <span class="prop">padding</span>: <span class="num">8px 20px</span>;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+}</code></pre>
+  </div>
+</div>
+
+<!-- ═══ SOLUTION 2: SPLIT SCREEN ═══ -->
+<div id="sol-splitscreen" class="anchor-target exam-problem">
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <h3>Solution 2 — Split Screen Layout (Sign-in Page)</h3>
+      <p>From: Spring 2025 Q2 (Sign-in), Fall 2025 Q1 (ProConnect) — most common Q2 pattern</p>
+    </div>
+    <span class="exam-marks">15 Marks</span>
+  </div>
+  <div class="exam-body">
+    <div class="tag-list">
+      <span class="tag-pill blue">Flexbox</span>
+      <span class="tag-pill green">flex: 1</span>
+      <span class="tag-pill red">Form inside right panel</span>
+    </div>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Key insight: flex:1 on BOTH children = equal halves</h4>
+        <p>The container is a flex row. Both children get <code>flex: 1</code> which means "take equal share of the space." This is the core trick for any 50/50 layout.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>The form goes in the RIGHT panel</h4>
+        <p>Left panel = colored background + quote/testimonial. Right panel = white + form. Style the form inputs with <code>width: 100%</code> and <code>padding: 12px</code>.</p>
+      </div>
+    </div>
+
+    <pre>
+<div class="line-header"><span>SPLIT SCREEN SIGNIN PAGE — Spring 2025 Q2 Pattern</span><span>HTML + CSS</span></div>
+<code><span class="cmt">&lt;!-- HTML --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"page-wrapper"</span><span class="tag">&gt;</span>
+
+  <span class="cmt">&lt;!-- LEFT PANEL: colored background, quote/info --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"left-panel"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;blockquote&gt;</span>
+      <span class="tag">&lt;p&gt;</span>"Lorem ipsum dolor sit amet, consectetur adipiscing elit..."<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;footer&gt;</span>
+        <span class="tag">&lt;strong&gt;</span>Niassoh Dihan<span class="tag">&lt;/strong&gt;</span>
+        <span class="tag">&lt;span&gt;</span>Assistant Professor, CSE<span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;/footer&gt;</span>
+    <span class="tag">&lt;/blockquote&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+
+  <span class="cmt">&lt;!-- RIGHT PANEL: sign-in form --&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"right-panel"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>Sign in to your WEB PROGRAMMING account.<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span>Don't have an account? <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span> <span class="attr">class</span>=<span class="str">"link-red"</span><span class="tag">&gt;</span>Create one<span class="tag">&lt;/a&gt;</span><span class="tag">&lt;/p&gt;</span>
+
+    <span class="tag">&lt;form</span> <span class="attr">action</span>=<span class="str">"#"</span> <span class="attr">method</span>=<span class="str">"POST"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"email"</span><span class="tag">&gt;</span>Email<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">id</span>=<span class="str">"email"</span> <span class="attr">name</span>=<span class="str">"email"</span>
+             <span class="attr">placeholder</span>=<span class="str">"Enter your email address"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"password"</span><span class="tag">&gt;</span>Password<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"input-group"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"password"</span> <span class="attr">id</span>=<span class="str">"password"</span> <span class="attr">name</span>=<span class="str">"password"</span>
+               <span class="attr">placeholder</span>=<span class="str">"Enter your password"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;span</span> <span class="attr">class</span>=<span class="str">"eye-icon"</span><span class="tag">&gt;</span>Show<span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;/div&gt;</span>
+
+      <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"submit"</span> <span class="attr">class</span>=<span class="str">"btn-signin"</span><span class="tag">&gt;</span>SIGN IN<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/form&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="kw">.page-wrapper</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">min-height</span>: <span class="num">100vh</span>;
+}
+<span class="kw">.left-panel</span> {
+  <span class="prop">flex</span>: <span class="num">1</span>;
+  <span class="prop">background-color</span>: <span class="str">#0976a7</span>; <span class="cmt">/* Blue from Spring 2025 paper */</span>
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+  <span class="prop">padding</span>: <span class="num">60px</span>;
+  <span class="prop">display</span>: flex;
+  <span class="prop">align-items</span>: center;
+}
+<span class="kw">.right-panel</span> {
+  <span class="prop">flex</span>: <span class="num">1</span>;
+  <span class="prop">padding</span>: <span class="num">60px</span>;
+  <span class="prop">display</span>: flex;
+  <span class="prop">flex-direction</span>: column;
+  <span class="prop">justify-content</span>: center;
+}
+<span class="kw">.right-panel input</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>;
+  <span class="prop">padding</span>: <span class="num">12px 16px</span>;
+  <span class="prop">border</span>: <span class="num">1px solid</span> <span class="str">#eff1f3</span>;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+  <span class="prop">background</span>: <span class="str">#eff1f3</span>; <span class="cmt">/* Light grey from paper */</span>
+  <span class="prop">margin</span>: <span class="num">6px 0 14px</span>;
+  <span class="prop">font-size</span>: <span class="num">14px</span>;
+}
+<span class="kw">.btn-signin</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>;
+  <span class="prop">padding</span>: <span class="num">14px</span>;
+  <span class="prop">background</span>: <span class="str">#e90606</span>; <span class="cmt">/* Red from paper */</span>
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+  <span class="prop">border</span>: none;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+  <span class="prop">font-size</span>: <span class="num">15px</span>;
+  <span class="prop">font-weight</span>: <span class="num">700</span>;
+  <span class="prop">cursor</span>: pointer;
+  <span class="prop">letter-spacing</span>: <span class="num">1px</span>;
+}
+<span class="cmt">/* Password "Show" button absolute positioning */</span>
+<span class="kw">.input-group</span> { <span class="prop">position</span>: relative; }
+<span class="kw">.eye-icon</span> {
+  <span class="prop">position</span>: absolute; <span class="prop">right</span>: <span class="num">12px</span>;
+  <span class="prop">top</span>: <span class="num">50%</span>; <span class="prop">transform</span>: translateY(<span class="num">-50%</span>);
+  <span class="prop">font-size</span>: <span class="num">12px</span>; <span class="prop">color</span>: <span class="str">#888</span>; <span class="prop">cursor</span>: pointer;
+}
+<span class="kw">.link-red</span> { <span class="prop">color</span>: <span class="str">#e90606</span>; }</code></pre>
+  </div>
+</div>
+
+<!-- ═══ SOLUTION 3: CARD GRID ═══ -->
+<div id="sol-cards" class="anchor-target exam-problem">
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <h3>Solution 3 — Feature Cards Grid</h3>
+      <p>From: Paper 251 (Master Chefs / Quality Food / Online Order / 24/7 Service), Spring 2025 (Pricing Cards), Fall 2025 (Projects)</p>
+    </div>
+    <span class="exam-marks">~6 Marks</span>
+  </div>
+  <div class="exam-body">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Use Grid with repeat(N, 1fr) for equal columns</h4>
+        <p><code>repeat(4, 1fr)</code> = 4 equal cards. <code>repeat(3, 1fr)</code> = 3 equal cards. The professor might change from 4 to 3 columns — just change the number in repeat().</p>
+      </div>
+    </div>
+    <pre>
+<div class="line-header"><span>FEATURE CARDS — Icon + Title + Description (Kitchen/Housing pattern)</span><span>HTML + CSS</span></div>
+<code><span class="cmt">&lt;!-- HTML --&gt;</span>
+<span class="tag">&lt;section</span> <span class="attr">class</span>=<span class="str">"features"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"features-grid"</span><span class="tag">&gt;</span>
+
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"feature-card"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"feature-icon"</span><span class="tag">&gt;</span>👨‍🍳<span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;h3&gt;</span>Master Chefs<span class="tag">&lt;/h3&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Diam elitr kasd sed at elitr sed ipsum justo dolor<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"feature-card"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"feature-icon"</span><span class="tag">&gt;</span>🍴<span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;h3&gt;</span>Quality Food<span class="tag">&lt;/h3&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Diam elitr kasd sed at elitr sed ipsum justo dolor<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+
+    <span class="cmt">&lt;!-- Add more cards as needed --&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/section&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="kw">.features</span> { <span class="prop">padding</span>: <span class="num">60px 40px</span>; }
+
+<span class="kw">.features-grid</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: repeat(<span class="num">4</span>, <span class="num">1fr</span>); <span class="cmt">/* Change 4 to 3 for 3 cards */</span>
+  <span class="prop">gap</span>: <span class="num">20px</span>;
+}
+<span class="kw">.feature-card</span> {
+  <span class="prop">background</span>: <span class="str">#fff</span>;
+  <span class="prop">padding</span>: <span class="num">28px 20px</span>;
+  <span class="prop">border</span>: <span class="num">1px solid</span> <span class="str">#eee</span>;
+  <span class="prop">border-radius</span>: <span class="num">8px</span>;
+}
+<span class="kw">.feature-icon</span> {
+  <span class="prop">font-size</span>: <span class="num">32px</span>;
+  <span class="prop">color</span>: <span class="str">#f4a100</span>; <span class="cmt">/* Orange from Kitchen paper */</span>
+  <span class="prop">margin-bottom</span>: <span class="num">12px</span>;
+}
+<span class="kw">.feature-card h3</span> { <span class="prop">font-size</span>: <span class="num">16px</span>; <span class="prop">font-weight</span>: <span class="num">700</span>; <span class="prop">margin-bottom</span>: <span class="num">8px</span>; }
+<span class="kw">.feature-card p</span>  { <span class="prop">font-size</span>: <span class="num">13px</span>; <span class="prop">color</span>: <span class="str">#666</span>; <span class="prop">line-height</span>: <span class="num">1.6</span>; }</code></pre>
+  </div>
+</div>
+
+<!-- ═══ SOLUTION 4: DASHBOARD ═══ -->
+<div id="sol-dashboard" class="anchor-target exam-problem">
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <h3>Solution 4 — Sidebar Dashboard (Summer 2025 Q1)</h3>
+      <p>From: Summer 2025 — UIU Learning Hub with sidebar nav + course cards + progress bars</p>
+    </div>
+    <span class="exam-marks">15 Marks</span>
+  </div>
+  <div class="exam-body">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>Structure: Grid with fixed sidebar + flexible main</h4>
+        <p><code>grid-template-columns: 220px 1fr</code> gives a fixed 220px sidebar. The main area fills all remaining space. This is the most common dashboard pattern.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h4>Progress bars = a div inside a div</h4>
+        <p>Outer div = grey track (full width). Inner div = colored fill (set width as percentage). This is pure CSS, no JavaScript needed.</p>
+      </div>
+    </div>
+    <pre>
+<div class="line-header"><span>DASHBOARD WITH SIDEBAR + PROGRESS BARS — Summer 2025 Q1</span><span>HTML + CSS</span></div>
+<code><span class="cmt">&lt;!-- HTML --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"dashboard-layout"</span><span class="tag">&gt;</span>
+
+  <span class="cmt">&lt;!-- SIDEBAR --&gt;</span>
+  <span class="tag">&lt;aside</span> <span class="attr">class</span>=<span class="str">"sidebar"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2</span> <span class="attr">class</span>=<span class="str">"sidebar-title"</span><span class="tag">&gt;</span>UIU LEARNING HUB<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;nav&gt;</span>
+      <span class="tag">&lt;ul&gt;</span>
+        <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span> <span class="attr">class</span>=<span class="str">"active"</span><span class="tag">&gt;</span>Dashboard<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+        <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>My Courses<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+        <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Assignments<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+        <span class="tag">&lt;li&gt;&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Exams<span class="tag">&lt;/a&gt;&lt;/li&gt;</span>
+      <span class="tag">&lt;/ul&gt;</span>
+    <span class="tag">&lt;/nav&gt;</span>
+  <span class="tag">&lt;/aside&gt;</span>
+
+  <span class="cmt">&lt;!-- MAIN CONTENT --&gt;</span>
+  <span class="tag">&lt;main</span> <span class="attr">class</span>=<span class="str">"main-content"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Welcome to Your Learning Dashboard<span class="tag">&lt;/h1&gt;</span>
+
+    <span class="cmt">&lt;!-- COURSE CARDS --&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"courses-grid"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"course-card"</span> <span class="attr">style</span>=<span class="str">"background: linear-gradient(135deg, #56ab2f, #a8e063);"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h3&gt;</span>CSE 4165: Web Programming<span class="tag">&lt;/h3&gt;</span>
+        <span class="tag">&lt;p&gt;</span>Prof. Rahman<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;/div&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"course-card"</span> <span class="attr">style</span>=<span class="str">"background: linear-gradient(135deg, #f46b45, #eea849);"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;h3&gt;</span>CSE 3115: Database Systems<span class="tag">&lt;/h3&gt;</span>
+        <span class="tag">&lt;p&gt;</span>Dr. Karim<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+
+    <span class="cmt">&lt;!-- PROGRESS BAR --&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"progress-section"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;span&gt;</span>Progress: 75%<span class="tag">&lt;/span&gt;</span>
+      <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"progress-track"</span><span class="tag">&gt;</span>
+        <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"progress-fill"</span> <span class="attr">style</span>=<span class="str">"width: 75%"</span><span class="tag">&gt;&lt;/div&gt;</span>
+      <span class="tag">&lt;/div&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="kw">.dashboard-layout</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: <span class="num">220px 1fr</span>; <span class="cmt">/* Sidebar 220px, main takes rest */</span>
+  <span class="prop">min-height</span>: <span class="num">100vh</span>;
+}
+<span class="kw">.sidebar</span> {
+  <span class="prop">background</span>: <span class="str">#1e3a5f</span>; <span class="cmt">/* Dark blue from Summer paper */</span>
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+  <span class="prop">padding</span>: <span class="num">24px</span>;
+}
+<span class="kw">.sidebar ul</span> { <span class="prop">list-style</span>: none; <span class="prop">margin-top</span>: <span class="num">20px</span>; }
+<span class="kw">.sidebar ul li a</span> {
+  <span class="prop">display</span>: block;
+  <span class="prop">padding</span>: <span class="num">10px 12px</span>;
+  <span class="prop">color</span>: <span class="str">#ccc</span>;
+  <span class="prop">text-decoration</span>: none;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">4px</span>;
+}
+<span class="kw">.sidebar ul li a.active</span> {
+  <span class="prop">background</span>: <span class="str">#2a5298</span>;
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+}
+<span class="kw">.main-content</span> {
+  <span class="prop">padding</span>: <span class="num">28px</span>;
+  <span class="prop">background</span>: <span class="str">#f8f9fa</span>;
+}
+<span class="kw">.courses-grid</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: repeat(<span class="num">3</span>, <span class="num">1fr</span>);
+  <span class="prop">gap</span>: <span class="num">16px</span>;
+  <span class="prop">margin</span>: <span class="num">20px 0</span>;
+}
+<span class="kw">.course-card</span> {
+  <span class="prop">padding</span>: <span class="num">24px 20px</span>;
+  <span class="prop">border-radius</span>: <span class="num">10px</span>;
+  <span class="prop">color</span>: <span class="str">#fff</span>;
+  <span class="prop">font-weight</span>: <span class="num">700</span>;
+}
+<span class="cmt">/* PROGRESS BAR */</span>
+<span class="kw">.progress-track</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>;
+  <span class="prop">height</span>: <span class="num">6px</span>;
+  <span class="prop">background</span>: <span class="str">#ddd</span>; <span class="cmt">/* Grey track */</span>
+  <span class="prop">border-radius</span>: <span class="num">3px</span>;
+}
+<span class="kw">.progress-fill</span> {
+  <span class="prop">height</span>: <span class="num">100%</span>;
+  <span class="prop">background</span>: <span class="str">#16a34a</span>; <span class="cmt">/* Green fill */</span>
+  <span class="prop">border-radius</span>: <span class="num">3px</span>;
+  <span class="cmt">/* Width is set inline: style="width: 75%" */</span>
+}</code></pre>
+  </div>
+</div>
+
+<!-- ═══ SOLUTION 5: REGISTRATION WITH TABLE ═══ -->
+<div id="sol-form" class="anchor-target exam-problem">
+  <div class="exam-header">
+    <div class="exam-header-left">
+      <h3>Solution 5 — Course Registration Page (Summer 2025 Q2)</h3>
+      <p>Sidebar with semesters + table + registration form — combines HTML tables, forms, and CSS layout</p>
+    </div>
+    <span class="exam-marks">15 Marks</span>
+  </div>
+  <div class="exam-body">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h4>This question tests ALL your skills at once</h4>
+        <p>Navbar + two-column layout + HTML table + HTML form. The left uses gradient background. The right has a table (course registration) + a sign-up form below it.</p>
+      </div>
+    </div>
+    <pre>
+<div class="line-header"><span>REGISTRATION PAGE — Summer 2025 Q2 (Table + Form combined)</span><span>HTML + CSS</span></div>
+<code><span class="cmt">&lt;!-- NAVBAR --&gt;</span>
+<span class="tag">&lt;nav</span> <span class="attr">class</span>=<span class="str">"topnav"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"nav-left"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Dashboard<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Courses<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Notices<span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"nav-right"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Login<span class="tag">&lt;/a&gt;</span>
+    <span class="tag">&lt;a</span> <span class="attr">href</span>=<span class="str">"#"</span><span class="tag">&gt;</span>Sign Up<span class="tag">&lt;/a&gt;</span>
+  <span class="tag">&lt;/div&gt;</span>
+<span class="tag">&lt;/nav&gt;</span>
+
+<span class="cmt">&lt;!-- TWO-COLUMN BODY --&gt;</span>
+<span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"body-layout"</span><span class="tag">&gt;</span>
+
+  <span class="cmt">&lt;!-- LEFT: Semester list --&gt;</span>
+  <span class="tag">&lt;aside</span> <span class="attr">class</span>=<span class="str">"semester-sidebar"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>Semesters<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;ul&gt;</span>
+      <span class="tag">&lt;li&gt;</span>Spring 2025<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>Fall 2024<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>Summer 2024<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+    <span class="tag">&lt;div</span> <span class="attr">class</span>=<span class="str">"notice-box"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;h4&gt;</span>Important Notice<span class="tag">&lt;/h4&gt;</span>
+      <span class="tag">&lt;p&gt;</span>Midterm exams will begin on April 10, 2025.<span class="tag">&lt;/p&gt;</span>
+      <span class="tag">&lt;button&gt;</span>View Details<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/div&gt;</span>
+  <span class="tag">&lt;/aside&gt;</span>
+
+  <span class="cmt">&lt;!-- RIGHT: Table + Form --&gt;</span>
+  <span class="tag">&lt;main</span> <span class="attr">class</span>=<span class="str">"reg-main"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>Course Registration<span class="tag">&lt;/h2&gt;</span>
+
+    <span class="cmt">&lt;!-- TABLE --&gt;</span>
+    <span class="tag">&lt;table</span> <span class="attr">class</span>=<span class="str">"reg-table"</span><span class="tag">&gt;</span>
+      <span class="tag">&lt;thead&gt;&lt;tr&gt;</span>
+        <span class="tag">&lt;th&gt;</span>Course<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Code<span class="tag">&lt;/th&gt;&lt;th&gt;</span>Credit<span class="tag">&lt;/th&gt;</span>
+      <span class="tag">&lt;/tr&gt;&lt;/thead&gt;</span>
+      <span class="tag">&lt;tbody&gt;</span>
+        <span class="tag">&lt;tr&gt;&lt;td&gt;</span>Web Programming<span class="tag">&lt;/td&gt;&lt;td&gt;</span>CSE201<span class="tag">&lt;/td&gt;&lt;td&gt;</span>3.0<span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+        <span class="tag">&lt;tr&gt;&lt;td&gt;</span>Data Structures<span class="tag">&lt;/td&gt;&lt;td&gt;</span>CSE202<span class="tag">&lt;/td&gt;&lt;td&gt;</span>3.0<span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+      <span class="tag">&lt;/tbody&gt;</span>
+    <span class="tag">&lt;/table&gt;</span>
+
+    <span class="cmt">&lt;!-- SIGN UP FORM --&gt;</span>
+    <span class="tag">&lt;h3&gt;</span>Sign Up Form<span class="tag">&lt;/h3&gt;</span>
+    <span class="tag">&lt;form&gt;</span>
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"fname"</span><span class="tag">&gt;</span>Full Name<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"text"</span> <span class="attr">id</span>=<span class="str">"fname"</span> <span class="attr">name</span>=<span class="str">"fname"</span> <span class="attr">placeholder</span>=<span class="str">"Enter full name"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"sid"</span><span class="tag">&gt;</span>Student ID<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"text"</span> <span class="attr">id</span>=<span class="str">"sid"</span> <span class="attr">name</span>=<span class="str">"studentId"</span> <span class="attr">placeholder</span>=<span class="str">"e.g., 011233001"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"uemail"</span><span class="tag">&gt;</span>UIU Email<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"email"</span> <span class="attr">id</span>=<span class="str">"uemail"</span> <span class="attr">name</span>=<span class="str">"email"</span> <span class="attr">placeholder</span>=<span class="str">"name@students.uiu.ac.bd"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;label</span> <span class="attr">for</span>=<span class="str">"pwd"</span><span class="tag">&gt;</span>Password<span class="tag">&lt;/label&gt;</span>
+      <span class="tag">&lt;input</span> <span class="attr">type</span>=<span class="str">"password"</span> <span class="attr">id</span>=<span class="str">"pwd"</span> <span class="attr">name</span>=<span class="str">"password"</span> <span class="attr">placeholder</span>=<span class="str">"Enter password"</span><span class="tag">&gt;</span>
+
+      <span class="tag">&lt;button</span> <span class="attr">type</span>=<span class="str">"submit"</span><span class="tag">&gt;</span>Register<span class="tag">&lt;/button&gt;</span>
+    <span class="tag">&lt;/form&gt;</span>
+  <span class="tag">&lt;/main&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="cmt">/* CSS */</span>
+<span class="kw">.topnav</span> {
+  <span class="prop">display</span>: flex;
+  <span class="prop">justify-content</span>: space-between;
+  <span class="prop">padding</span>: <span class="num">12px 24px</span>;
+  <span class="prop">background</span>: <span class="str">#f0f0f0</span>;
+}
+<span class="kw">.topnav a</span> {
+  <span class="prop">text-decoration</span>: none; <span class="prop">margin</span>: <span class="num">0 8px</span>;
+  <span class="prop">color</span>: <span class="str">#1a5276</span>; <span class="prop">font-weight</span>: <span class="num">600</span>;
+}
+<span class="kw">.body-layout</span> {
+  <span class="prop">display</span>: grid;
+  <span class="prop">grid-template-columns</span>: <span class="num">280px 1fr</span>;
+  <span class="prop">min-height</span>: calc(<span class="num">100vh</span> - <span class="num">50px</span>);
+}
+<span class="kw">.semester-sidebar</span> {
+  <span class="prop">background</span>: linear-gradient(to bottom, <span class="str">#a8edea</span>, <span class="str">#b3c8f5</span>);
+  <span class="prop">padding</span>: <span class="num">24px</span>;
+}
+<span class="kw">.semester-sidebar ul</span> { <span class="prop">list-style</span>: none; }
+<span class="kw">.semester-sidebar li</span> {
+  <span class="prop">background</span>: rgba(<span class="num">255,255,255,0.5</span>);
+  <span class="prop">padding</span>: <span class="num">10px 14px</span>;
+  <span class="prop">margin-bottom</span>: <span class="num">8px</span>;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>;
+}
+<span class="kw">.reg-main</span> { <span class="prop">padding</span>: <span class="num">28px</span>; }
+<span class="kw">.reg-main form label</span> {
+  <span class="prop">display</span>: block; <span class="prop">font-weight</span>: <span class="num">600</span>;
+  <span class="prop">margin</span>: <span class="num">12px 0 4px</span>;
+}
+<span class="kw">.reg-main form input</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>; <span class="prop">padding</span>: <span class="num">10px 14px</span>;
+  <span class="prop">border</span>: <span class="num">1px solid</span> <span class="str">#ddd</span>;
+  <span class="prop">border-radius</span>: <span class="num">6px</span>; <span class="prop">font-size</span>: <span class="num">14px</span>;
+}
+<span class="kw">.reg-table</span> {
+  <span class="prop">width</span>: <span class="num">100%</span>; <span class="prop">border-collapse</span>: collapse; <span class="prop">margin-bottom</span>: <span class="num">28px</span>;
+}
+<span class="kw">.reg-table th</span> {
+  <span class="prop">background</span>: <span class="str">#c17f52</span>; <span class="cmt">/* Brown from Summer 2025 paper */</span>
+  <span class="prop">color</span>: <span class="str">#fff</span>; <span class="prop">padding</span>: <span class="num">10px 14px</span>; <span class="prop">text-align</span>: left;
+}
+<span class="kw">.reg-table td</span> {
+  <span class="prop">background</span>: <span class="str">#f5dfc0</span>;
+  <span class="prop">padding</span>: <span class="num">9px 14px</span>;
+  <span class="prop">border-bottom</span>: <span class="num">1px solid</span> <span class="str">#e2c9a8</span>;
+}</code></pre>
+  </div>
+</div>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     BOILERPLATE
+════════════════════════════════════════════════════════ -->
+<div id="boilerplate" class="anchor-target">
+  <div class="section-title">
+    <div class="icon" style="background:#f0fdf4;">🚀</div>
+    Exam Starter Boilerplate
+  </div>
+  <p class="section-subtitle">Memorize this. Write it first in every exam. It saves 5 minutes and prevents silly mistakes.</p>
+
+  <div class="callout tip">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <strong>Exam Strategy</strong>
+      <p>The moment you get your exam paper: open a text file, type this boilerplate from memory, then start building the design. The CSS reset (*{...}) alone will fix most spacing issues. Always link your CSS in &lt;head&gt; or use &lt;style&gt; tags.</p>
+    </div>
+  </div>
+
+  <pre>
+<div class="line-header"><span>COMPLETE EXAM BOILERPLATE — Memorize this!</span><span>HTML + CSS</span></div>
+<code><span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> <span class="attr">lang</span>=<span class="str">"en"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;head&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">charset</span>=<span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> <span class="attr">name</span>=<span class="str">"viewport"</span> <span class="attr">content</span>=<span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Page Title<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;style&gt;</span>
+    <span class="cmt">/* ── RESET ── */</span>
+    <span class="kw">*</span> { <span class="prop">margin</span>: <span class="num">0</span>; <span class="prop">padding</span>: <span class="num">0</span>; <span class="prop">box-sizing</span>: border-box; }
+    <span class="kw">body</span> { <span class="prop">font-family</span>: Arial, sans-serif; <span class="prop">color</span>: <span class="str">#333</span>; }
+    <span class="kw">a</span> { <span class="prop">text-decoration</span>: none; }
+    <span class="kw">ul</span> { <span class="prop">list-style</span>: none; }
+    <span class="kw">img</span> { <span class="prop">max-width</span>: <span class="num">100%</span>; }
+    <span class="kw">input, button, select, textarea</span> { <span class="prop">font-family</span>: inherit; }
+
+    <span class="cmt">/* ── REUSABLE UTILITIES ── */</span>
+    <span class="kw">.btn</span> {
+      <span class="prop">display</span>: inline-block; <span class="prop">padding</span>: <span class="num">10px 24px</span>;
+      <span class="prop">background</span>: <span class="str">#2563eb</span>; <span class="prop">color</span>: <span class="str">#fff</span>;
+      <span class="prop">border</span>: none; <span class="prop">border-radius</span>: <span class="num">6px</span>;
+      <span class="prop">cursor</span>: pointer; <span class="prop">font-weight</span>: <span class="num">600</span>;
+    }
+    <span class="kw">.card</span> {
+      <span class="prop">background</span>: <span class="str">#fff</span>; <span class="prop">padding</span>: <span class="num">24px</span>;
+      <span class="prop">border-radius</span>: <span class="num">8px</span>;
+      <span class="prop">box-shadow</span>: <span class="num">0 4px 15px</span> rgba(<span class="num">0,0,0,0.08</span>);
+    }
+
+    <span class="cmt">/* ── YOUR QUESTION CSS BELOW ── */</span>
+
+  <span class="tag">&lt;/style&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+<span class="tag">&lt;body&gt;</span>
+
+  <span class="cmt">&lt;!-- YOUR HTML BELOW --&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span>
+<span class="tag">&lt;/html&gt;</span></code></pre>
+
+  <div class="callout info">
+    <div class="callout-icon">📌</div>
+    <div class="callout-body">
+      <strong>Quick Mental Checklist Before Submitting</strong>
+      <p>✅ Did I write &lt;!DOCTYPE html&gt;? &nbsp;✅ All tags properly closed? &nbsp;✅ label for="" matches input id=""? &nbsp;✅ Did I add display:flex to navbar parent? &nbsp;✅ Did I use border-collapse:collapse for tables? &nbsp;✅ Did I copy the exact hex colors from the question?</p>
+    </div>
+  </div>
+
+  <!-- FINAL QUICK-REF TABLE -->
+  <div style="margin-top:32px;">
+    <div class="section-title" style="margin-bottom:14px;">
+      <div class="icon" style="background:#f8f9fa;">⚡</div>
+      Last-Minute Quick Reference
+    </div>
+    <table class="qref-table">
+      <tr><th>Task</th><th>Code to Write</th><th>Common Mistake</th></tr>
+      <tr><td>Navbar (logo left, links right)</td><td>display:flex; justify-content:space-between</td><td>Forgetting to set it on the navbar, not the ul</td></tr>
+      <tr><td>3 equal columns</td><td>display:grid; grid-template-columns:repeat(3,1fr)</td><td>Using repeat(3, 1px) — always use fr not px</td></tr>
+      <tr><td>Split screen 50/50</td><td>display:flex on parent; flex:1 on both children</td><td>Setting flex:1 on the parent instead of children</td></tr>
+      <tr><td>Fixed sidebar</td><td>grid-template-columns: 220px 1fr</td><td>Using 220fr instead of 220px</td></tr>
+      <tr><td>Center content</td><td>display:flex; justify-content:center; align-items:center</td><td>Forgetting min-height:100vh on the container</td></tr>
+      <tr><td>Progress bar (75%)</td><td>Outer div (track), inner div with width:75%</td><td>Setting width on the outer div, not inner</td></tr>
+      <tr><td>Circle image/avatar</td><td>border-radius:50% on the img</td><td>Using border-radius:50px (not 50%)</td></tr>
+      <tr><td>Remove link underline</td><td>text-decoration:none on the &lt;a&gt;</td><td>Putting it on the &lt;ul&gt; instead</td></tr>
+      <tr><td>Merge 2 columns in table</td><td>colspan="2" on the &lt;td&gt;</td><td>Using colspan on &lt;tr&gt; instead of &lt;td&gt;</td></tr>
+      <tr><td>Absolute position inside relative</td><td>Parent: position:relative — Child: position:absolute</td><td>Forgetting position:relative on the parent</td></tr>
+      <tr><td>Vertical center with absolute</td><td>top:50%; transform:translateY(-50%)</td><td>Using top:50% alone (puts top edge at center, not middle)</td></tr>
+      <tr><td>Full-width grid item</td><td>grid-column: 1 / -1 on the child</td><td>Setting it on the parent grid instead of the child</td></tr>
+    </table>
+  </div>
+
+  <div class="callout tip" style="margin-top:24px;">
+    <div class="callout-icon">🏆</div>
+    <div class="callout-body">
+      <strong>Final Exam Mindset</strong>
+      <p>You don't need to be perfect. You need to be systematic. Write the boilerplate, add the navbar (always flex + space-between), add the main layout (grid or flex), then fill in the content. Even if your colors are slightly off, the structure scores most marks. Good luck! 💪</p>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+</body>
+</html>
